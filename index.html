@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JDXYT6VCC4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-JDXYT6VCC4');
+</script>
 <title>KUR</title>
 <meta name="description" content="KUR is a documentary about death. In production.">
 <meta property="og:title" content="KUR">
@@ -359,6 +367,7 @@
     const subject='KUR '+t+' inquiry from '+n;
     const body=m+'\n\n'+n+'\n'+em;
     location.href='mailto:bookmotelzero@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    if(window.gtag)gtag('event','contact_form',{inquiry_type:String(t||'')});
     note.textContent='Opening your email app';
   });
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
@@ -374,7 +383,16 @@
       document.body.appendChild(f); f.submit(); f.remove();
     }
     fm.classList.add('done'); msg.textContent="We'll let you know";
+    if(window.gtag)gtag('event','sign_up',{method:'newsletter',form_location:fm.classList.contains('nl-o')?'contact panel':'page'});
   }));
+  // analytics: log which link was clicked, e.g. "nav → Stills" or "contact → email"
+  document.addEventListener('click',e=>{
+    const a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||!window.gtag)return;
+    const where=a.closest('nav')?'nav':a.closest('header')?'header':a.closest('footer')?'footer':(a.closest('section')&&(a.closest('section').id||a.closest('section').className))||'page';
+    const what=a.href.startsWith('mailto:')?'email':(a.textContent||'').replace(/\s+/g,' ').trim();
+    gtag('event','link_click',{link_label:where+' → '+what,link_url:a.href.split('?')[0],transport_type:'beacon'});
+  },true);
 </script>
 </body>
 </html>
