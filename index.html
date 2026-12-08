@@ -169,9 +169,27 @@
 
   .rv{opacity:0;transform:translateY(18px);transition:opacity 1.2s ease,transform 1.2s ease}
   .rv.in{opacity:1;transform:none}
+  @font-face{font-family:'Twemoji Country Flags';src:url('assets/fonts/TwemojiCountryFlags.woff2') format('woff2');unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E007F;font-display:swap}
+  .navcol{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+  .langs{display:flex;gap:6px}
+  .langs button{font-family:'Twemoji Country Flags','Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:20px;line-height:1;background:none;border:0;padding:4px;cursor:pointer;opacity:.5;filter:saturate(.7);transition:opacity .2s,filter .2s;border-bottom:1px solid transparent}
+  .langs button:hover{opacity:.9;filter:none}
+  .langs button[aria-pressed="true"]{opacity:1;filter:none;border-bottom-color:var(--ink)}
+  .ai-note{max-width:300px;margin:0;text-align:right;color:var(--ink);opacity:.75;letter-spacing:.08em;text-transform:none;line-height:1.6;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  [dir="rtl"] .ai-note{text-align:left}
+  :lang(zh) .cap,:lang(hi) .cap,:lang(zh) #stills h2,:lang(hi) #stills h2{letter-spacing:.1em}
+  :lang(ar) .cap,:lang(ar) #stills h2,:lang(ar) .word,:lang(ar) .ct-k ~ *{letter-spacing:0}
+  :lang(ar) .ct-k,[dir="rtl"] .title{direction:ltr}
+  [dir="rtl"] footer p.cap{unicode-bidi:isolate;direction:ltr}
+
   @media (max-width:820px){
     nav a{display:none}
     nav a.open-contact{display:inline}
+    .langs{display:grid;grid-template-columns:repeat(3,auto);gap:2px 4px}
+    .langs button{font-size:17px;padding:3px}
+    .navcol{gap:10px}
+    .ai-note{position:absolute;left:var(--pad);right:var(--pad);top:calc(var(--pad) + 102px);max-width:none;text-align:left;font-size:10px}
+    [dir="rtl"] .ai-note{text-align:right}
     .ct-in{grid-template-columns:minmax(0,1fr);align-items:start}
     .ct-k{margin-bottom:24px}
     .txt{grid-template-columns:1fr}
@@ -223,7 +241,11 @@
   <div class="hero-ui">
     <div class="top">
       <h1 class="title">KUR</h1>
-      <nav class="cap"><a href="#about">About</a><a href="#stills">Stills</a><a href="#contact" class="open-contact">Contact</a></nav>
+      <div class="navcol">
+        <nav class="cap"><a href="#about">About</a><a href="#stills">Stills</a><a href="#contact" class="open-contact">Contact</a></nav>
+        <div class="langs" role="group" aria-label="Language"><button type="button" data-l="en" lang="en" title="English" aria-label="English" aria-pressed="true">🇺🇸</button><button type="button" data-l="zh" lang="zh" title="中文" aria-label="中文" aria-pressed="false">🇨🇳</button><button type="button" data-l="hi" lang="hi" title="हिन्दी" aria-label="हिन्दी" aria-pressed="false">🇮🇳</button><button type="button" data-l="es" lang="es" title="Español" aria-label="Español" aria-pressed="false">🇪🇸</button><button type="button" data-l="ar" lang="ar" title="العربية" aria-label="العربية" aria-pressed="false">🇸🇦</button><button type="button" data-l="fr" lang="fr" title="Français" aria-label="Français" aria-pressed="false">🇫🇷</button></div>
+        <p class="cap ai-note" hidden></p>
+      </div>
     </div>
     <div class="bottom">
       <p class="cap">A documentary about death</p>
@@ -304,7 +326,7 @@
     <p class="cap nl-msg" aria-live="polite"></p>
   </form>
   <p class="cap">Welcoming Press, Partnership, and Participation inquiries:</p>
-  <a class="big" href="mailto:bookmotelzero@gmail.com">bookmotelzero@gmail.com</a>
+  <a class="big" dir="ltr" href="mailto:bookmotelzero@gmail.com">bookmotelzero@gmail.com</a>
 </section>
 <iframe name="nl-sink" title="" hidden></iframe>
 
@@ -325,7 +347,7 @@
         <p class="cap nl-msg" aria-live="polite"></p>
       </form>
       <p class="cap">Welcoming Press, Partnership, and Participation inquiries:</p>
-      <a class="ct-mail" href="mailto:bookmotelzero@gmail.com">bookmotelzero@gmail.com</a>
+      <a class="ct-mail" dir="ltr" href="mailto:bookmotelzero@gmail.com">bookmotelzero@gmail.com</a>
     </div>
     <form class="ct-f" id="ctf" novalidate>
       <fieldset class="ct-t">
@@ -344,6 +366,102 @@
 </div>
 
 <script>
+  const LANGS=[['en','🇺🇸','English'],['zh','🇨🇳','中文'],['hi','🇮🇳','हिन्दी'],['es','🇪🇸','Español'],['ar','🇸🇦','العربية'],['fr','🇫🇷','Français']];
+  const C=['United States','United Kingdom','Nepal','Thailand','Japan','South Africa','Morocco','Australia','Mexico','Iran','China','Taiwan','Israel','Brazil','Jamaica','Panama','Ukraine','Russia','Iceland','Ghana'];
+  const T={
+   zh:{about:'关于',stills_nav:'剧照',contact:'联系',doc:'一部关于死亡的纪录片',status:'制作中',
+    headline:'在苏美尔语中，<em>KUR</em> 既指高山，也指冥界',
+    p1:'《KUR》是一部关于死亡的纪录片。影片跨越大洲与传统，涵盖宗教、科学及其他领域，走访那些毕生贴近这一问题的人，询问他们在那里找到了什么。',
+    p2:'每个人都用自己的母语讲述，没有任何一种视角凌驾于其他之上。这部影片属于任何人、任何地方，因为它关乎每一个生命共同拥有的那件事。',
+    shoots:'拍摄地',completed:'已完成',scheduled:'已排期',planned:'计划中',stills:'剧照',wip:'进行中',
+    signup:'影片完成时请通知我！',ph:'你的邮箱',join:'订阅',
+    dir:'总导演',prod:'总制片人',cd:'创意总监',pof:'出品',
+    press:'欢迎媒体、合作与参与方面的垂询：',close:'关闭',regarding:'事由',
+    opts:['媒体','合作','参与','其他'],flds:['姓名','邮箱','留言'],send:'发送',
+    bad:'请检查你的邮箱地址',ok:'我们会通知你',fill:'请填写所有栏目',bad2:'请检查你的邮箱地址',opening:'正在打开你的邮件应用',
+    note:'请注意：在制作初期，本网站使用 AI 翻译。',sep:'、',
+    c:['美国','英国','尼泊尔','泰国','日本','南非','摩洛哥','澳大利亚','墨西哥','伊朗','中国','台湾','以色列','巴西','牙买加','巴拿马','乌克兰','俄罗斯','冰岛','加纳']},
+   hi:{about:'परिचय',stills_nav:'स्टिल्स',contact:'संपर्क',doc:'मृत्यु पर एक वृत्तचित्र',status:'निर्माणाधीन',
+    headline:'सुमेरियन भाषा में <em>KUR</em> का अर्थ पर्वत भी था और पाताल लोक भी',
+    p1:'KUR मृत्यु पर एक वृत्तचित्र है। यह धार्मिक, वैज्ञानिक और अन्य परंपराओं से होते हुए महाद्वीपों के पार जाती है, और उन लोगों से पूछती है जिन्होंने अपना जीवन इस प्रश्न के करीब बिताया है कि उन्हें वहाँ क्या मिला।',
+    p2:'हर कोई अपनी मातृभाषा में बोलता है, और किसी एक दृष्टिकोण को विशेष स्थान नहीं दिया गया है। यह फ़िल्म हर किसी के लिए, हर जगह के लिए बनी है, क्योंकि यह उस एक चीज़ के बारे में है जो हर जीवन में समान है।',
+    shoots:'शूटिंग स्थल',completed:'पूर्ण',scheduled:'निर्धारित',planned:'नियोजित',stills:'स्टिल्स',wip:'प्रगति पर',
+    signup:'फ़िल्म तैयार होने पर मुझे बताएँ!',ph:'आपका ईमेल',join:'जुड़ें',
+    dir:'मुख्य निर्देशक',prod:'मुख्य निर्माता',cd:'क्रिएटिव डायरेक्टर',pof:'प्रोडक्शन',
+    press:'प्रेस, साझेदारी और भागीदारी से जुड़ी पूछताछ का स्वागत है:',close:'बंद करें',regarding:'विषय',
+    opts:['प्रेस','साझेदारी','भागीदारी','अन्य'],flds:['नाम','ईमेल','संदेश'],send:'भेजें',
+    bad:'कृपया अपना ईमेल जाँचें',ok:'हम आपको बताएँगे',fill:'कृपया सभी फ़ील्ड भरें',bad2:'कृपया अपना ईमेल पता जाँचें',opening:'आपका ईमेल ऐप खुल रहा है',
+    note:'कृपया ध्यान दें, निर्माण के इस शुरुआती चरण में वेबसाइट के लिए AI अनुवाद का उपयोग किया जा रहा है।',sep:', ',
+    c:['संयुक्त राज्य अमेरिका','यूनाइटेड किंगडम','नेपाल','थाईलैंड','जापान','दक्षिण अफ़्रीका','मोरक्को','ऑस्ट्रेलिया','मेक्सिको','ईरान','चीन','ताइवान','इज़राइल','ब्राज़ील','जमैका','पनामा','यूक्रेन','रूस','आइसलैंड','घाना']},
+   es:{about:'Sobre',stills_nav:'Fotogramas',contact:'Contacto',doc:'Un documental sobre la muerte',status:'En producción',
+    headline:'En sumerio, <em>KUR</em> significaba a la vez montaña e inframundo',
+    p1:'KUR es un documental sobre la muerte. Recorre continentes y tradiciones, religiosas, científicas y de otro tipo, y pregunta a personas que han pasado su vida cerca de esta cuestión qué han encontrado allí.',
+    p2:'Cada persona habla en su lengua materna, y ninguna perspectiva tiene prioridad sobre otra. La película está hecha para cualquiera, en cualquier lugar, porque trata de lo único que toda vida tiene en común.',
+    shoots:'Rodajes',completed:'Completados',scheduled:'Programados',planned:'Previstos',stills:'FOTOGRAMAS',wip:'En proceso',
+    signup:'¡Avísenme cuando la película esté lista!',ph:'Tu correo',join:'Unirme',
+    dir:'Director principal',prod:'Productora principal',cd:'Directora creativa',pof:'Una producción de',
+    press:'Recibimos consultas de prensa, colaboración y participación:',close:'Cerrar',regarding:'Motivo',
+    opts:['Prensa','Colaboración','Participación','Otro'],flds:['Nombre','Correo','Mensaje'],send:'Enviar',
+    bad:'Revisa tu correo',ok:'Te avisaremos',fill:'Completa todos los campos',bad2:'Revisa tu dirección de correo',opening:'Abriendo tu aplicación de correo',
+    note:'Nota: durante esta fase inicial de producción, el sitio web usa traducciones hechas con IA.',sep:', ',
+    c:['Estados Unidos','Reino Unido','Nepal','Tailandia','Japón','Sudáfrica','Marruecos','Australia','México','Irán','China','Taiwán','Israel','Brasil','Jamaica','Panamá','Ucrania','Rusia','Islandia','Ghana']},
+   ar:{about:'نبذة',stills_nav:'لقطات',contact:'تواصل',doc:'فيلم وثائقي عن الموت',status:'قيد الإنتاج',
+    headline:'في اللغة السومرية، كانت كلمة <em>KUR</em> تعني الجبل والعالم السفلي معًا',
+    p1:'«KUR» فيلم وثائقي عن الموت. يتنقّل عبر القارات والتقاليد، الدينية والعلمية وغيرها، ويسأل أناسًا أمضوا حياتهم قريبين من هذا السؤال عمّا وجدوه هناك.',
+    p2:'يتحدّث كل شخص بلغته الأم، ولا تُفضَّل أي وجهة نظر على أخرى. صُنع الفيلم لأي شخص، في أي مكان، لأنه يتناول الشيء الوحيد الذي تشترك فيه كل حياة.',
+    shoots:'مواقع التصوير',completed:'مكتمل',scheduled:'مُجدول',planned:'مُخطط له',stills:'لقطات',wip:'قيد العمل',
+    signup:'أخبروني عندما يصبح الفيلم جاهزًا!',ph:'بريدك الإلكتروني',join:'اشترك',
+    dir:'المخرج الرئيسي',prod:'المنتجة الرئيسية',cd:'المديرة الإبداعية',pof:'من إنتاج',
+    press:'نرحّب باستفسارات الصحافة والشراكة والمشاركة:',close:'إغلاق',regarding:'الموضوع',
+    opts:['صحافة','شراكة','مشاركة','أخرى'],flds:['الاسم','البريد الإلكتروني','الرسالة'],send:'إرسال',
+    bad:'يرجى التحقق من بريدك الإلكتروني',ok:'سنخبرك',fill:'يرجى ملء جميع الحقول',bad2:'يرجى التحقق من عنوان بريدك الإلكتروني',opening:'جارٍ فتح تطبيق البريد',
+    note:'يرجى الملاحظة: تُستخدم ترجمات بالذكاء الاصطناعي في الموقع خلال هذه المرحلة المبكرة من الإنتاج.',sep:'، ',
+    c:['الولايات المتحدة','المملكة المتحدة','نيبال','تايلاند','اليابان','جنوب أفريقيا','المغرب','أستراليا','المكسيك','إيران','الصين','تايوان','إسرائيل','البرازيل','جامايكا','بنما','أوكرانيا','روسيا','آيسلندا','غانا']},
+   fr:{about:'À propos',stills_nav:'Images',contact:'Contact',doc:'Un documentaire sur la mort',status:'En production',
+    headline:'En sumérien, <em>KUR</em> désignait à la fois la montagne et le monde souterrain',
+    p1:'KUR est un documentaire sur la mort. Il traverse les continents et les traditions, religieuses, scientifiques et autres, et demande à des personnes qui ont passé leur vie près de cette question ce qu’elles y ont trouvé.',
+    p2:'Chacun s’exprime dans sa langue maternelle, et aucun point de vue n’est privilégié. Le film s’adresse à tous, partout, car il parle de la seule chose que toutes les vies ont en commun.',
+    shoots:'Tournages',completed:'Terminés',scheduled:'Programmés',planned:'Prévus',stills:'IMAGES',wip:'En cours',
+    signup:'Prévenez-moi quand le film sera prêt !',ph:'Votre e-mail',join:'S’inscrire',
+    dir:'Réalisateur principal',prod:'Productrice principale',cd:'Directrice de création',pof:'Une production',
+    press:'Nous accueillons les demandes de presse, de partenariat et de participation :',close:'Fermer',regarding:'Objet',
+    opts:['Presse','Partenariat','Participation','Autre'],flds:['Nom','E-mail','Message'],send:'Envoyer',
+    bad:'Vérifiez votre e-mail',ok:'Nous vous préviendrons',fill:'Veuillez remplir tous les champs',bad2:'Vérifiez votre adresse e-mail',opening:'Ouverture de votre messagerie',
+    note:'Veuillez noter que des traductions par IA sont utilisées sur le site pendant cette première phase de production.',sep:', ',
+    c:['États-Unis','Royaume-Uni','Népal','Thaïlande','Japon','Afrique du Sud','Maroc','Australie','Mexique','Iran','Chine','Taïwan','Israël','Brésil','Jamaïque','Panama','Ukraine','Russie','Islande','Ghana']}
+  };
+  const EN={bad:'Please check your email',ok:"We'll let you know",fill:'Please fill in every field',bad2:'Please check your email address',opening:'Opening your email app'};
+  let LANG='en';
+  const t=k=>(T[LANG]&&T[LANG][k])||EN[k];
+  const $$=s=>[...document.querySelectorAll(s)];
+  const SLOTS=[['nav a[href="#about"]','about'],['nav a[href="#stills"]','stills_nav'],['a.open-contact','contact'],['.bottom .cap:not(.status)','doc'],['.bottom .status','status'],
+    ['.word','headline','html'],['.body p:nth-child(1)','p1'],['.body p:nth-child(2)','p2'],['.maphead','shoots'],
+    ['.k.done .cap','completed','last'],['.k.sched .cap','scheduled','last'],['.k.plan .cap','planned','last'],['#stills h2','stills'],['#stills .head .cap','wip'],
+    ['.nl-k','signup'],['.nl-row button','join'],['.credits div:nth-child(1) .cap','dir'],['.credits div:nth-child(2) .cap','prod'],['.credits div:nth-child(3) .cap','cd'],['.credits div:nth-child(4) .cap','pof'],
+    ['.contact > .cap','press'],['.ct-l > .cap','press'],['.ct-x','close'],['.ct-t legend','regarding'],['.ct-go button','send']];
+  const remember=(el,mode)=>{if(!('en' in el.dataset))el.dataset.en=mode==='html'?el.innerHTML:mode==='last'?el.lastChild.textContent:el.textContent;};
+  const put=(el,mode,v)=>{if(mode==='html')el.innerHTML=v;else if(mode==='last')el.lastChild.textContent=v;else el.textContent=v;};
+  function applyLang(l){
+    LANG=T[l]?l:'en'; const d=T[LANG];
+    document.documentElement.lang=LANG; document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+    SLOTS.forEach(([s,k,mode])=>$$(s).forEach(el=>{remember(el,mode);put(el,mode,d?d[k]:el.dataset.en);}));
+    $$('.ct-t label span').forEach((el,i)=>{remember(el);el.textContent=d?d.opts[i]:el.dataset.en;});
+    $$('.fld > .cap').forEach((el,i)=>{remember(el);el.textContent=d?d.flds[i]:el.dataset.en;});
+    $$('.nl-row input').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.placeholder;el.placeholder=d?d.ph:el.dataset.en;el.setAttribute('aria-label',el.placeholder);});
+    const name=n=>d?d.c[C.indexOf(n)]||n:n;
+    $$('.kl').forEach(el=>{remember(el);el.textContent=d?el.dataset.en.split(', ').map(name).join(d.sep):el.dataset.en;});
+    $$('.map .pin text').forEach(el=>{remember(el);const n=C.find(c=>c.toUpperCase()===el.dataset.en);el.textContent=d&&n?name(n).toLocaleUpperCase(LANG):el.dataset.en;});
+    $$('.nl-msg').forEach(el=>{if(el.textContent)el.textContent=el.closest('.done')?t('ok'):'';});
+    const note=document.querySelector('.ai-note'); note.hidden=!d; note.textContent=d?d.note:'';
+    $$('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
+  }
+  $$('.langs button').forEach(b=>b.addEventListener('click',()=>{
+    applyLang(b.dataset.l);
+    try{localStorage.setItem('kur-lang',LANG);}catch(e){}
+    if(window.gtag)gtag('event','language_change',{language:LANG});
+  }));
+  let saved=null; try{saved=localStorage.getItem('kur-lang');}catch(e){}
+  if(saved&&saved!=='en')applyLang(saved);
 
   document.querySelector('nav a[href="#about"]').addEventListener('click',e=>{
     e.preventDefault();
@@ -362,13 +480,13 @@
   f.addEventListener('submit',e=>{
     e.preventDefault();
     const d=new FormData(f), n=(d.get('n')||'').trim(), em=(d.get('e')||'').trim(), m=(d.get('m')||'').trim(), t=d.get('t');
-    if(!n||!em||!m){note.textContent='Please fill in every field';return;}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){note.textContent='Please check your email address';return;}
+    if(!n||!em||!m){note.textContent=t('fill');return;}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){note.textContent=t('bad2');return;}
     const subject='KUR '+t+' inquiry from '+n;
     const body=m+'\n\n'+n+'\n'+em;
     location.href='mailto:bookmotelzero@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
     if(window.gtag)gtag('event','contact_form',{inquiry_type:String(t||'')});
-    note.textContent='Opening your email app';
+    note.textContent=t('opening');
   });
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
@@ -376,13 +494,13 @@
   document.querySelectorAll('form.nl').forEach(fm=>fm.addEventListener('submit',e=>{
     e.preventDefault();
     const inp=fm.querySelector('input'), msg=fm.querySelector('.nl-msg'), v=inp.value.trim();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.textContent='Please check your email';return;}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.textContent=t('bad');return;}
     if(NL_ACTION){
       const f=document.createElement('form'); f.method='POST'; f.action=NL_ACTION; f.target='nl-sink'; f.hidden=true;
       const i=document.createElement('input'); i.name=NL_FIELD; i.value=v; f.appendChild(i);
       document.body.appendChild(f); f.submit(); f.remove();
     }
-    fm.classList.add('done'); msg.textContent="We'll let you know";
+    fm.classList.add('done'); msg.textContent=t('ok');
     if(window.gtag)gtag('event','sign_up',{method:'newsletter',form_location:fm.classList.contains('nl-o')?'contact panel':'page'});
   }));
   // analytics: log which link was clicked, e.g. "nav → Stills" or "contact → email"
