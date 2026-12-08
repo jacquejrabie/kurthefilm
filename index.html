@@ -48,6 +48,7 @@
   .title{font-family:var(--serif);font-weight:400;font-size:clamp(96px,17vw,240px);line-height:.82;letter-spacing:-.01em}
   nav{display:flex;gap:28px;padding-top:12px}
   nav a{text-decoration:none;color:var(--ink);opacity:.75}
+  nav{line-height:16px}
   nav a:hover{opacity:1}
   .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
   .bottom .cap{color:var(--ink);opacity:.8}
@@ -175,8 +176,9 @@
   .langs button{font-family:'Twemoji Country Flags','Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:20px;line-height:1;background:none;border:0;padding:4px;cursor:pointer;opacity:.5;filter:saturate(.7);transition:opacity .2s,filter .2s;border-bottom:1px solid transparent}
   .langs button:hover{opacity:.9;filter:none}
   .langs button[aria-pressed="true"]{opacity:1;filter:none;border-bottom-color:var(--ink)}
-  .ai-note{flex-basis:100%;max-width:300px;margin:-4px 0 0 auto;text-align:right;color:var(--ink);opacity:.75;letter-spacing:.08em;text-transform:none;line-height:1.6;text-shadow:0 1px 8px rgba(0,0,0,.8)}
-  [dir="rtl"] .ai-note{text-align:left;margin:-4px auto 0 0}
+  .top{position:relative}
+  .ai-note{position:absolute;right:0;top:var(--note-top,84px);width:300px;margin:0;text-align:right;color:var(--ink);opacity:.75;letter-spacing:.08em;text-transform:none;line-height:1.6;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  [dir="rtl"] .ai-note{right:auto;left:0;text-align:left}
   :lang(zh) .cap,:lang(hi) .cap,:lang(zh) #stills h2,:lang(hi) #stills h2{letter-spacing:.1em}
   :lang(ar) .cap,:lang(ar) #stills h2,:lang(ar) .word,:lang(ar) .ct-k ~ *{letter-spacing:0}
   :lang(ar) .ct-k,[dir="rtl"] .title{direction:ltr}
@@ -190,9 +192,10 @@
     .langs{display:grid;grid-template-columns:repeat(3,auto);gap:2px 4px}
     .langs button{font-size:17px;padding:3px}
     .navcol{gap:10px}
-    .top{flex-wrap:wrap;column-gap:16px;row-gap:0}
-    .navcol{display:flex}
-    .ai-note{order:3;flex-basis:100%;max-width:none;margin-top:14px;text-align:left;font-size:10px}
+    .top{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:0;align-items:start}
+    .top .title{grid-column:1;grid-row:1}
+    .navcol{grid-column:2;grid-row:1}
+    .ai-note{position:static;width:auto;grid-column:1/-1;grid-row:2;max-width:none;margin-top:14px;text-align:left;font-size:10px}
     [dir="rtl"] .ai-note{text-align:right;margin:14px 0 0}
     .ct-in{grid-template-columns:minmax(0,1fr);align-items:start}
     .ct-k{margin-bottom:24px}
@@ -462,8 +465,11 @@
     if(k&&!document.getElementById('kf-'+LANG)){const ln=document.createElement('link');ln.id='kf-'+LANG;ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?family='+KURFONT[LANG].replace(/ /g,'+')+':wght@500&display=swap&text='+encodeURIComponent(k);document.head.appendChild(ln);}
     $$('.title,.ct-k').forEach(el=>{el.textContent=k||'KUR';el.style.fontFamily=k?"'"+KURFONT[LANG]+"',var(--serif)":'';el.classList.toggle('kur-x',!!k);el.lang=k?LANG:'en';});
     const note=document.querySelector('.ai-note'); note.hidden=!d; note.textContent=d?d.note:'';
+    placeNote();
     $$('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
   }
+  function placeNote(){const n=document.querySelector('.navcol');document.querySelector('.top').style.setProperty('--note-top',(n.offsetTop+n.offsetHeight+12)+'px');}
+  addEventListener('resize',placeNote);
   $$('.langs button').forEach(b=>b.addEventListener('click',()=>{
     applyLang(b.dataset.l);
     try{localStorage.setItem('kur-lang',LANG);}catch(e){}
